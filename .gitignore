@@ -1,0 +1,15 @@
+# Publish only project source and documentation by default.
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/TUTORIAL.zh-CN.md
+!/install.cmd
+!/login.cmd
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/src/
+!/src/*.ts
+!/test/
+!/test/*.mjs
