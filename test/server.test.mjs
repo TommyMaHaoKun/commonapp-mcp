@@ -87,12 +87,34 @@ test('extract repeated records, selected answers and essay text, ignore hidden c
 })
 test('stdio handshake, safe invalid input and cache lifecycle', async () => {
   const client = new Client({ name: 'commonapp-test', version: '1' })
-  await client.connect(new StdioClientTransport({ command: process.execPath, args: ['dist/index.js'] }))
+  await client.connect(
+    new StdioClientTransport({ command: process.execPath, args: ['dist/index.js'] }),
+  )
   try {
     const { tools } = await client.listTools()
-    assert.ok(tools.length >= 9)
-    const call = (name, args = {}) => client.callTool({ name: 'commonapp_' + name, arguments: args })
+    assert.equal(
+      tools.find((t) => t.name === 'commonapp_draft_fields').annotations.readOnlyHint,
+      true,
+    )
+    const writer = tools.find((t) => t.name === 'commonapp_write_draft')
+    assert.equal(writer.annotations.readOnlyHint, false)
+    assert.equal(writer.annotations.destructiveHint, true)
+    assert.equal(writer.inputSchema.properties.confirm.default, false)
+    const call = (name, args = {}) =>
+      client.callTool({ name: 'commonapp_' + name, arguments: args })
     assert.equal((await call('status')).structuredContent.cached, 0)
+    assert.equal(
+      (
+        await call('write_draft', {
+          path: '/mycolleges/99/submitapp',
+          field_id: '0'.repeat(24),
+          value: 'a',
+          expected: '',
+          confirm: true,
+        })
+      ).isError,
+      true,
+    )
     assert.equal((await call('fetch', { path: '/logout' })).isError, true)
     assert.equal((await call('fetch', { path: 'https://apply.commonapp.org/' })).isError, true)
     assert.equal((await call('search', { query: 'abc' })).structuredContent.total, 0)

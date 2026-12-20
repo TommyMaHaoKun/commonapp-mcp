@@ -47,7 +47,7 @@ export async function reader() {
   })
   return ctx
 }
-async function visit(p: Page, path: string) {
+export async function visit(p: Page, path: string) {
   if (!validPath(path))
     throw new Issue('Use a Common App page path from the dashboard or section index.')
   p.setDefaultTimeout(15000)
@@ -100,7 +100,7 @@ async function visit(p: Page, path: string) {
   await p.waitForLoadState('networkidle', { timeout: 2300 }).catch(() => {})
   await pause(420)
 }
-async function expand(p: Page, path: string) {
+export async function expand(p: Page, path: string) {
   const extra: { path: string; title: string }[] = []
   if (path === '/dashboard') {
     for (const label of ['Direct admissions', 'Financial aid']) {
